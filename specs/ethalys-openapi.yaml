@@ -1,0 +1,71 @@
+openapi: 3.1.0
+info:
+  title: Ethalys — Verifiable Permissions for AI Agents
+  version: 1.0.0
+  summary: Deterministic, idempotent authorization gate for AI agent payments and outbound actions.
+  description: Protected out-of-the-box by EHRKAN Post-Quantum Membrane (ML-DSA-65 NIST FIPS 204 + Ed25519), Zero-Payload Retention in volatile RAM, and Akore MG Kernel Core.
+  contact:
+    name: Ethalys Security
+    url: https://ethalys.com
+    email: contacto@krypteragp.com
+servers:
+  - url: https://ethalys.com
+    description: Production Global Edge
+security:
+  - BearerAuth: []
+paths:
+  /v1/evaluate:
+    post:
+      operationId: evaluatePermission
+      summary: Evaluate payment or outbound action permission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                operation_id: { type: string, example: "ord_2026_001" }
+                operation_type: { type: string, example: "PAYMENT" }
+                action: { type: string, example: "payment.transfer" }
+                beneficiary_hash: { type: string }
+                amount_cents: { type: integer, example: 5000 }
+                amount: { type: number }
+                currency: { type: string, example: "USD" }
+                actor_type: { type: string, example: "AI_AGENT" }
+                actor_id: { type: string, example: "agent-1" }
+      responses:
+        "200":
+          description: Authorization verdict and signed cryptographic receipt
+  /v1/decisions/{id}:
+    get:
+      operationId: getDecision
+      summary: Retrieve an existing decision and signed receipt
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Stored decision receipt
+  /v1/reviews/{id}/resolve:
+    post:
+      operationId: resolveReview
+      summary: Resolve a FROZEN_ALERT human-in-the-loop review
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Review resolved
+  /.well-known/agent-trust.json:
+    get:
+      operationId: getAgentTrustJwks
+      summary: Fetch public JWKS for 100% offline receipt verification
+      security: []
+      responses:
+        "200":
+          description: Public JWKS document
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: "ek_..."

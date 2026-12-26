@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info:
+  title: Kryptera GP Cloud — EHRKAN + Pulse + Akore MG
+  version: 1.0.0
+  summary: Deterministic 3-layer AI agent security (<2ms) with Post-Quantum cryptography (ML-DSA-65 + Ed25519).
+  description: Three-layer deterministic security stack for autonomous AI agents (EHRKAN Post-Quantum Membrane, Kryptera Pulse BLAKE3 Radar, Akore MG Kernel Core).
+  contact:
+    name: Kryptera GP Cloud
+    url: https://krypteragp.com
+    email: contacto@krypteragp.com
+servers:
+  - url: https://krypteragp.com
+    description: Production Global Edge
+security:
+  - ApiKeyAuth: []
+paths:
+  /v1/pulse:
+    post:
+      operationId: evaluatePulse
+      summary: Evaluate AI agent action pulse (<2ms)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sid, act]
+              properties:
+                sid: { type: string, maxLength: 64 }
+                act: { type: string, maxLength: 64 }
+                res: { type: string, maxLength: 64 }
+                ih: { type: integer }
+                il: { type: integer }
+                srv: { type: string, maxLength: 64 }
+                mt: { type: string, maxLength: 64 }
+                peer: { type: string, maxLength: 64 }
+                ctx: { type: string, maxLength: 64 }
+                action_hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+                aud: { type: string, pattern: "^[ -~]{1,128}$" }
+                parent_receipt_hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+      responses:
+        "200":
+          description: Deterministic pulse evaluation and cryptographic receipt
+  /v1/trial-key:
+    post:
+      operationId: createTrialKey
+      summary: Issue free 15-day Sandbox API Key (200,000 pulses)
+      security: []
+      responses:
+        "200":
+          description: Sandbox API key provisioned
+  /v1/usage:
+    get:
+      operationId: getUsage
+      summary: Check current quota and pulse usage
+      responses:
+        "200":
+          description: Current tenant quota metrics
+  /.well-known/kryptera-jwks.json:
+    get:
+      operationId: getJwks
+      summary: Fetch public JWKS (ML-DSA-65 + Ed25519) for offline verification
+      security: []
+      responses:
+        "200":
+          description: RFC 7517 JWKS public key set
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
